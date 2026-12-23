@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090812">
+<title>Facegtv</title>
+<style>
+:root{color-scheme:dark;--bg:#090812;--panel:#171426;--muted:#aaa5bb;--purple:#9b6cff;--pink:#d46cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#30204d 0,transparent 34%),var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:520px;margin:auto;padding:26px 18px 40px}
+header{display:flex;align-items:center;gap:12px;margin:12px 0 30px}
+.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--purple),var(--pink));display:grid;place-items:center;font-weight:900;font-size:22px;box-shadow:0 8px 28px #9b6cff55}
+h1{font-size:25px;margin:0;letter-spacing:.2px}header p{margin:3px 0 0;color:var(--muted);font-size:12px;letter-spacing:1.5px}
+.hero h2{font-size:30px;line-height:1.12;margin:0 0 10px}.hero p{color:var(--muted);line-height:1.5;margin:0 0 22px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#171426;padding:5px;border-radius:14px;margin-bottom:18px}
+.tabs button{border:0;border-radius:10px;padding:12px;background:transparent;color:#c9c3d6;font-weight:700}
+.tabs button.active{background:linear-gradient(110deg,#8c5cff,#c45de8);color:white}
+.panel{background:linear-gradient(160deg,#1b172b,#12101c);border:1px solid #39304c;border-radius:20px;padding:17px;margin:14px 0}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 8px}
+.upload{display:flex;min-height:112px;border:1px dashed #75658f;border-radius:15px;align-items:center;justify-content:center;text-align:center;padding:15px;background:#100e19;color:#d9d1e9;cursor:pointer}
+.upload strong{display:block;margin-bottom:5px}.upload small{color:var(--muted)}
+input[type=file]{display:none}
+.preview{width:100%;max-height:240px;object-fit:contain;border-radius:12px;margin-top:10px;display:none;background:#08070d}
+.primary{width:100%;border:0;border-radius:14px;padding:15px;margin-top:16px;background:linear-gradient(100deg,#8b5cf6,#c65be8);color:#fff;font-size:16px;font-weight:800}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 2px}
+.status{display:none;margin-top:12px;padding:12px;border-radius:12px;background:#252039;color:#e5dafa;font-size:13px;line-height:1.45}
+footer{text-align:center;color:#777184;font-size:11px;margin-top:25px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">F</div><div><h1>Facegtv</h1><p>ESTÚDIO DE EDIÇÃO COM IA</p></div></header>
+<section class="hero"><h2>Seu rosto.<br>Novas possibilidades.</h2><p>Monte seu projeto de troca de rostos em fotos e vídeos. Esta é a primeira versão de demonstração da interface.</p></section>
+<div class="tabs"><button id="photoTab" class="active" type="button">📷 Fotos</button><button id="videoTab" type="button">🎬 Vídeos</button></div>
+<section class="panel">
+<div id="photoArea">
+<label for="basePhoto">1. Foto original</label>
+<label class="upload" for="basePhoto"><span><strong>＋ Escolher foto original</strong><small>Selecione uma imagem do iPhone</small></span></label>
+<input id="basePhoto" type="file" accept="image/*">
+<img id="basePreview" class="preview" alt="Prévia da foto original">
+<label for="facePhoto">2. Foto do rosto autorizado</label>
+<label class="upload" for="facePhoto"><span><strong>＋ Escolher rosto</strong><small>Use uma foto com autorização da pessoa</small></span></label>
+<input id="facePhoto" type="file" accept="image/*">
+<img id="facePreview" class="preview" alt="Prévia do rosto escolhido">
+</div>
+<div id="videoArea" hidden>
+<label for="videoFile">Vídeo para edição</label>
+<label class="upload" for="videoFile"><span><strong>＋ Escolher vídeo</strong><small>Selecione um vídeo do iPhone</small></span></label>
+<input id="videoFile" type="file" accept="video/*">
+<video id="videoPreview" class="preview" controls playsinline></video>
+</div>
+<label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;line-height:1.4"><input id="consent" type="checkbox" style="margin-top:3px"> Tenho autorização das pessoas retratadas para editar e usar estas imagens ou vídeos.</label>
+<button class="primary" id="start" type="button">Preparar projeto</button>
+<div class="status" id="status"></div>
+<p class="note">Importante: esta demonstração permite selecionar e visualizar arquivos. A troca real de rostos por IA ainda não está conectada. Não envie imagens íntimas ou conteúdo de terceiros sem consentimento.</p>
+</section>
+<footer>Facegtv • Protótipo inicial • Seus arquivos são pré-visualizados neste dispositivo.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function preview(input,img){$(input).addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;$(img).src=URL.createObjectURL(f);$(img).style.display='block';});}
+preview('basePhoto','basePreview');preview('facePhoto','facePreview');
+$('videoFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;$('videoPreview').src=URL.createObjectURL(f);$('videoPreview').style.display='block';});
+function tab(which){const photo=which==='photo';$('photoArea').hidden=!photo;$('videoArea').hidden=photo;$('photoTab').classList.toggle('active',photo);$('videoTab').classList.toggle('active',!photo);$('status').style.display='none';}
+$('photoTab').onclick=()=>tab('photo');$('videoTab').onclick=()=>tab('video');
+$('start').onclick=()=>{let msg='';if(!$('consent').checked){msg='Marque a confirmação de autorização antes de continuar.';}else if(!$('photoArea').hidden){msg=(!$('basePhoto').files.length||!$('facePhoto').files.length)?'Escolha a foto original e a foto do rosto para preparar o projeto.':'Fotos selecionadas! A etapa de troca por IA será adicionada quando conectarmos um mecanismo de processamento.';}else{msg=$('videoFile').files.length?'Vídeo selecionado! A troca por IA em vídeo será adicionada na próxima etapa.':'Escolha um vídeo para preparar o projeto.';}$('status').textContent=msg;$('status').style.display='block';};
+</script>
+</body>
+</html>
